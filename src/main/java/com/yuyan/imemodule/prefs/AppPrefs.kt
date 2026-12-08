@@ -61,30 +61,6 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             R.string.setting_jian_fan, "chinese_jian_fan_enable", false
         )
 
-        val doublePYSchemaMode =
-            list(
-                R.string.double_pinyin_schema_mode,
-                "double_pinyin_schema_mode",
-                DoublePinyinSchemaMode.flypy,
-                DoublePinyinSchemaMode,
-                listOf(
-                    DoublePinyinSchemaMode.flypy,
-                    DoublePinyinSchemaMode.natural,
-                    DoublePinyinSchemaMode.abc,
-                    DoublePinyinSchemaMode.mspy,
-                    DoublePinyinSchemaMode.sogou,
-                    DoublePinyinSchemaMode.ziguang,
-                ),
-                listOf(
-                    R.string.double_pinyin_flypy_plus,
-                    R.string.double_pinyin_natural,
-                    R.string.double_pinyin_abc,
-                    R.string.double_pinyin_mspy,
-                    R.string.double_pinyin_sougou,
-                    R.string.double_pinyin_ziguang,
-                )
-            )
-
         val chinesePrediction = switch(
             R.string.chinese_association, "chinese_association_enable", true
         )
@@ -108,10 +84,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             abcSearchEnglishCell.getValue()
         }
 
-        val titleEmoji = category(R.string.emoji_setting)
-        val emojiInput = switch(
-            R.string.emoji_input, "emoji_input_enable", true
-        )
+        // 表情描述输入：第一档保留偏好对象供底层兼容，但不在设置页展示开关，默认关闭
+        val emojiInput = ManagedPreference.PBool(sharedPreferences, "emoji_input_enable", false)
+        emojiInput.register()
 
         val titleSymbol = category(R.string.symbol_setting)
         val symbolPairInput = switch(

@@ -212,36 +212,6 @@ class SettingsContainer(context: Context) : BaseContainer(context) {
                 SkbMenuMode.PinyinHandWriting
             )
         )
-        val doublePYSchemaMode = AppPrefs.getInstance().input.doublePYSchemaMode.getValue()
-        val doublePinyinSchemaName = when (doublePYSchemaMode) {
-            DoublePinyinSchemaMode.flypy -> R.string.double_pinyin_flypy_plus
-            DoublePinyinSchemaMode.natural -> R.string.double_pinyin_natural
-            DoublePinyinSchemaMode.abc -> R.string.double_pinyin_abc
-            DoublePinyinSchemaMode.mspy -> R.string.double_pinyin_mspy
-            DoublePinyinSchemaMode.sogou -> R.string.double_pinyin_sougou
-            DoublePinyinSchemaMode.ziguang -> R.string.double_pinyin_ziguang
-        }
-        selectModeItems.add(
-            SkbFunItem(
-                mContext.getString(doublePinyinSchemaName),
-                R.drawable.selece_input_mode_dpy26,
-                SkbMenuMode.Pinyin26Double
-            )
-        )
-        selectModeItems.add(
-            SkbFunItem(
-                mContext.getString(R.string.keyboard_name_pinyin_lx_17),
-                R.drawable.selece_input_mode_lx17,
-                SkbMenuMode.PinyinLx17
-            )
-        )
-        selectModeItems.add(
-            SkbFunItem(
-                mContext.getString(R.string.keyboard_name_stroke),
-                R.drawable.selece_input_mode_stroke,
-                SkbMenuMode.PinyinStroke
-            )
-        )
         val currentAdapter = selectModeAdapter
         if (currentAdapter == null) {
             val menuAdapter = MenuAdapter(context, selectModeItems)
@@ -267,7 +237,6 @@ class SettingsContainer(context: Context) : BaseContainer(context) {
             SkbMenuMode.PinyinHandWriting -> Pair(InputModeSwitcher.MASK_SKB_LAYOUT_HANDWRITING, CustomConstant.SCHEMA_ZH_HANDWRITING)
             SkbMenuMode.PinyinLx17 -> Pair(InputModeSwitcher.MASK_SKB_LAYOUT_LX17, CustomConstant.SCHEMA_ZH_DOUBLE_LX17)
             SkbMenuMode.PinyinStroke -> Pair(InputModeSwitcher.MASK_SKB_LAYOUT_STROKE, CustomConstant.SCHEMA_ZH_STROKE)
-            SkbMenuMode.Pinyin26Double -> Pair(InputModeSwitcher.MASK_SKB_LAYOUT_QWERTY_PINYIN, CustomConstant.SCHEMA_ZH_DOUBLE_FLYPY + AppPrefs.getInstance().input.doublePYSchemaMode.getValue())
             else -> Pair(InputModeSwitcher.MASK_SKB_LAYOUT_T9_PINYIN, CustomConstant.SCHEMA_ZH_T9)
         }
         InputModeSwitcher.switchModeForSetting(value)
