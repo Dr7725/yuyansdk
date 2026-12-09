@@ -85,8 +85,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         }
 
         // 表情描述输入：第一档保留偏好对象供底层兼容，但不在设置页展示开关，默认关闭
-        val emojiInput = ManagedPreference.PBool(sharedPreferences, "emoji_input_enable", false)
-        emojiInput.register()
+        val emojiInput = ManagedPreference.PBool(sharedPreferences, "emoji_input_enable", false).apply { register() }
 
         val titleSymbol = category(R.string.symbol_setting)
         val symbolPairInput = switch(
