@@ -657,7 +657,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         InputModeSwitcher.isPhrasesEditing = false
         textTarget = imeTarget
         initView(context)
-        if (restoreList) onSettingsMenuClick(SkbMenuMode.Phrases)
+        if (returnToPhrases) onSettingsMenuClick(SkbMenuMode.Phrases)
     }
 
     fun selectPrefix(position: Int) {
