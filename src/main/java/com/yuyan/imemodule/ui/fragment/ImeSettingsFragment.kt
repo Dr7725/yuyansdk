@@ -85,10 +85,6 @@ class ImeSettingsFragment : CsPreferenceFragment() {
                     R.drawable.ic_menu_more_horiz,
                     R.id.action_settingsFragment_to_otherSettingsFragment
                 )
-                addPreference(R.string.feedback,"",
-                    R.drawable.ic_menu_edit,) {
-                    startActivity(Intent(Intent.ACTION_VIEW, CustomConstant.FEEDBACK_TXC_REPO.toUri()))
-                }
                 addDestinationPreference(
                     R.string.about,
                     R.drawable.ic_menu_feedback,

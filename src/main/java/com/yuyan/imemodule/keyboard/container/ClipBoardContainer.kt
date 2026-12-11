@@ -16,8 +16,14 @@ import com.yuyan.imemodule.application.CustomConstant
 import com.yuyan.imemodule.data.theme.ThemeManager.activeTheme
 import com.yuyan.imemodule.database.DataBaseKT
 import com.yuyan.imemodule.database.entry.Clipboard
+import androidx.recyclerview.widget.RecyclerView
+import com.yuyan.imemodule.libs.recyclerview.touch.OnItemMoveListener
 import com.yuyan.imemodule.libs.recyclerview.SwipeMenu
+import androidx.recyclerview.widget.RecyclerView
+import com.yuyan.imemodule.libs.recyclerview.touch.OnItemMoveListener
 import com.yuyan.imemodule.libs.recyclerview.SwipeMenuBridge
+import androidx.recyclerview.widget.RecyclerView
+import com.yuyan.imemodule.libs.recyclerview.touch.OnItemMoveListener
 import com.yuyan.imemodule.libs.recyclerview.SwipeMenuItem
 import com.yuyan.imemodule.libs.recyclerview.SwipeRecyclerView
 import com.yuyan.imemodule.prefs.AppPrefs
@@ -139,6 +145,22 @@ class ClipBoardContainer(context: Context) : BaseContainer(context) {
             }
         }
         mRVSymbolsView.setAdapter(adapter)
+        mRVSymbolsView.setLongPressDragEnabled(itemMode == SkbMenuMode.Phrases)
+        mRVSymbolsView.setOnItemMoveListener(object : OnItemMoveListener {
+            override fun onItemMove(srcHolder: RecyclerView.ViewHolder, targetHolder: RecyclerView.ViewHolder): Boolean {
+                if (itemMode != SkbMenuMode.Phrases) return false
+                val fromPos = srcHolder.bindingAdapterPosition
+                val toPos = targetHolder.bindingAdapterPosition
+                if (fromPos == RecyclerView.NO_POSITION || toPos == RecyclerView.NO_POSITION) return false
+                val moved = (mRVSymbolsView.adapter as? ClipBoardAdapter)?.moveItem(fromPos, toPos) ?: false
+                if (moved) {
+                    val ordered = (mRVSymbolsView.adapter as? ClipBoardAdapter)?.currentItems()?.map { it.content }.orEmpty()
+                    PhraseStore.reorder(ordered)
+                }
+                return moved
+            }
+            override fun onItemDismiss(srcHolder: RecyclerView.ViewHolder) {}
+        })
     }
 
     private val mHashMapSymbols = HashMap<Int, Int>() //候选词索引列数对应表

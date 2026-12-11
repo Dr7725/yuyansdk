@@ -46,39 +46,17 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         SkbStyleMode,
         listOf(
             SkbStyleMode.Yuyan,
-            SkbStyleMode.Google,
-            SkbStyleMode.Samsung
+            SkbStyleMode.Google
         ),
         listOf(
             R.string.keyboard_style_mod_yuyan,
             R.string.keyboard_style_mod_google,
-            R.string.keyboard_style_mod_samsung,
         )
     )
 
-    val followSystemDayNightTheme = switch(
-        R.string.follow_system_day_night_theme,
-        "follow_system_dark_mode",
-        true,
-        summary = R.string.follow_system_day_night_theme_summary
-    )
-
-    val lightModeTheme = themePreference(
-        R.string.light_mode_theme,
-        "light_mode_theme",
-        ThemePreset.MaterialLight,
-        enableUiOn = {
-            followSystemDayNightTheme.getValue()
-        })
-
-    val darkModeTheme = themePreference(
-        R.string.dark_mode_theme,
-        "dark_mode_theme",
-        ThemePreset.MaterialDark,
-        enableUiOn = {
-            followSystemDayNightTheme.getValue()
-        })
-
+    val followSystemDayNightTheme = ManagedPreference.PBool(sharedPreferences, "follow_system_dark_mode", false).apply { register() }
+    val lightModeTheme = ManagedThemePreference(sharedPreferences, "light_mode_theme", ThemePreset.CustomPink).apply { register() }
+    val darkModeTheme = ManagedThemePreference(sharedPreferences, "dark_mode_theme", ThemePreset.CustomPink).apply { register() }
     val dayNightModePrefNames = setOf(
         followSystemDayNightTheme.key,
         lightModeTheme.key,

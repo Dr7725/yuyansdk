@@ -62,6 +62,8 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
     private lateinit var mHeaderContainer: LinearLayout
     private lateinit var mHeaderBackBtn: ImageView
     private lateinit var mHeaderTitle: TextView
+    private lateinit var mPhraseSearchBtn: ImageView
+    var onPhraseSearchClick: (() -> Unit)? = null
     private lateinit var mLlContainer: LinearLayout
     private lateinit var mFlowerType: TextView
     private lateinit var mCandidatesAdapter: CandidatesBarAdapter
@@ -189,6 +191,13 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             }
             mHeaderContainer.addView(mHeaderBackBtn)
             mHeaderContainer.addView(mHeaderTitle)
+            mPhraseSearchBtn = ImageView(context).apply {
+                setImageResource(android.R.drawable.ic_menu_search)
+                isClickable = true
+                isEnabled = true
+                visibility = GONE
+                setOnClickListener { onPhraseSearchClick?.invoke() }
+            }
             mLlContainer = LinearLayout(context).apply {
                 gravity = Gravity.CENTER_VERTICAL
             }
@@ -256,6 +265,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             mCandidatesMenuContainer.addView(mHeaderContainer)
             mCandidatesMenuContainer.addView(mIvMenuSetting)
             mCandidatesMenuContainer.addView(mLlContainer)
+            mCandidatesMenuContainer.addView(mPhraseSearchBtn)
             mCandidatesMenuContainer.addView(mRVContainerMenu)
             mCandidatesMenuContainer.addView(mMenuRightArrowBtn)
             this.addView(
@@ -271,6 +281,8 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         mHeaderBackBtn.setPadding(dp(9), dp(9), dp(9), dp(9))
         mHeaderTitle.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, 0f).apply { marginStart = dp(2) }
         mHeaderTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17f)
+        mPhraseSearchBtn.layoutParams = LinearLayout.LayoutParams(menuHeight, menuHeight, 0f).apply { marginStart = dp(6) }
+        mPhraseSearchBtn.setPadding(dp(7), dp(7), dp(7), dp(7))
         mMenuRightArrowBtn.layoutParams = LinearLayout.LayoutParams(menuHeight, menuHeight, 0f).apply { marginEnd = dp(10) }
         mLlContainer.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, menuHeight,0f)
         mRVContainerMenu.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, menuHeight, 1f)
@@ -441,6 +453,8 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
             if (!isBarMenuDragging) mCandidatesMenuAdapter.items = SkbMenuOrderManager.barMenus()
             return
         }
+        val isPhrasesPage = container is ClipBoardContainer && container.getMenuMode() == SkbMenuMode.Phrases
+        if (::mPhraseSearchBtn.isInitialized) mPhraseSearchBtn.visibility = if (isPhrasesPage) VISIBLE else GONE
         if (container is ClipBoardContainer) {
             showViewVisibility(mCandidatesMenuContainer)
             mCandidatesMenuAdapter.items = if(container.getMenuMode() == SkbMenuMode.ClipBoard) {
@@ -475,7 +489,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
     fun showEmoji() {
         showViewVisibility(mCandidatesMenuContainer)
         updateHeader(null)
-        mCandidatesMenuAdapter.items = listOf(menuSkbFunsPreset[SkbMenuMode.Emojicon]!!,menuSkbFunsPreset[SkbMenuMode.Emoticon]!!)
+        mCandidatesMenuAdapter.items = listOf(menuSkbFunsPreset[SkbMenuMode.Emojicon]!!)
         activeCandNo = 0
         mCandidatesAdapter.activeCandidates(activeCandNo)
         mCandidatesAdapter.notifyChanged()
@@ -532,6 +546,7 @@ class CandidatesBar(context: Context?, attrs: AttributeSet?) : RelativeLayout(co
         updateMenuSettingIcon(textColor)
         mHeaderTitle.setTextColor(textColor)
         mHeaderBackBtn.drawable?.setTint(textColor)
+        if (::mPhraseSearchBtn.isInitialized) mPhraseSearchBtn.drawable?.setTint(textColor)
         mComposingView.setTextColor(textColor)
         mRightArrowBtn.drawable.setTint(textColor)
         mMenuRightArrowBtn.drawable.setTint(textColor)

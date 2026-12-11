@@ -38,23 +38,23 @@ class ItemTouchHelperCallback extends ItemTouchHelper.Callback {
             if (linearLayoutManager.getOrientation() == LinearLayoutManager.HORIZONTAL) {
                 int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.LEFT |
                     ItemTouchHelper.RIGHT;
-                int swipeFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
+                int swipeFlags = 0;
                 return makeMovementFlags(dragFlags, swipeFlags);
             } else {
                 int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.LEFT |
                     ItemTouchHelper.RIGHT;
-                int swipeFlags = ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT;
+                int swipeFlags = 0;
                 return makeMovementFlags(dragFlags, swipeFlags);
             }
         } else if (layoutManager instanceof LinearLayoutManager) {
             LinearLayoutManager linearLayoutManager = (LinearLayoutManager)layoutManager;
             if (linearLayoutManager.getOrientation() == LinearLayoutManager.HORIZONTAL) {
                 int dragFlags = ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT;
-                int swipeFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
+                int swipeFlags = 0;
                 return makeMovementFlags(dragFlags, swipeFlags);
             } else {
                 int dragFlags = ItemTouchHelper.UP | ItemTouchHelper.DOWN;
-                int swipeFlags = ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT;
+                int swipeFlags = 0;
                 return makeMovementFlags(dragFlags, swipeFlags);
             }
         }

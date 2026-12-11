@@ -41,6 +41,8 @@ import com.yuyan.imemodule.keyboard.container.SymbolContainer
 import com.yuyan.imemodule.keyboard.container.T9TextContainer
 import com.yuyan.imemodule.keyboard.target.ImeConnectionTarget
 import com.yuyan.imemodule.keyboard.target.PhraseEditTarget
+import com.yuyan.imemodule.keyboard.target.PhraseSearchTarget
+import com.yuyan.imemodule.view.PhraseSearchPanel
 import com.yuyan.imemodule.keyboard.target.TextTarget
 import com.yuyan.imemodule.manager.InputModeSwitcher
 import com.yuyan.imemodule.prefs.AppPrefs.Companion.getInstance
@@ -79,6 +81,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
     private val imeTarget: TextTarget = ImeConnectionTarget(service)
     private var textTarget: TextTarget = imeTarget
     private val phraseEditor: PhraseEditorPanel
+    private val phraseSearchPanel: PhraseSearchPanel
     private val mChoiceNotifier = ChoiceNotifier()
     var mSkbRoot: RelativeLayout
     var mSkbCandidatesBarView: CandidatesBar
@@ -99,6 +102,15 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         initNavbarBackground(service)
         mSkbRoot = LayoutInflater.from(context).inflate(R.layout.sdk_skb_container, this, false) as RelativeLayout
         phraseEditor = PhraseEditorPanel(this, mSkbRoot)
+        phraseSearchPanel = PhraseSearchPanel(
+            container = this,
+            anchor = mSkbRoot,
+            onPhraseSelected = { text ->
+                exitPhraseSearch(returnToPhrases = false)
+                responseLongKeyEvent(Pair(PopupMenuMode.Text, text))
+            },
+            onClose = { exitPhraseSearch(returnToPhrases = true) }
+        )
         addView(mSkbRoot)
         mSkbCandidatesBarView = mSkbRoot.findViewById(R.id.candidates_bar)
         mHoderLayoutLeft = mSkbRoot.findViewById(R.id.ll_skb_holder_layout_left)
@@ -124,7 +136,9 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
     @SuppressLint("ClickableViewAccessibility")
     fun initView(context: Context) {
         phraseEditor.syncVisibility()
+        phraseSearchPanel.syncVisibility()
         mSkbCandidatesBarView.initialize(mChoiceNotifier)
+        mSkbCandidatesBarView.onPhraseSearchClick = { enterPhraseSearch() }
         val env = EnvironmentSingleton.instance
         val keyboardSetting = appPrefs.keyboardSetting
         val oneHandedModSwitch = keyboardSetting.oneHandedModSwitch.getValue()
@@ -253,6 +267,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         }
         mFullDisplayKeyboardBar?.updateTheme(keyTextColor)
         phraseEditor.updateTheme(activeTheme)
+        phraseSearchPanel.updateTheme(activeTheme)
     }
 
     private fun onClick(view: View) {
@@ -610,7 +625,6 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         InputModeSwitcher.isPhrasesEditing = true
         resetToIdleState()
         KeyboardManager.instance.switchKeyboard(InputModeSwitcher.skbImeLayout)
-        entry?.let { PhraseStore.remove(it.content) }
         val view = phraseEditor.show(entry)
         textTarget = PhraseEditTarget(view) { exitPhrasesEditor(returnToPhrases = true) }
         initView(context)
@@ -624,6 +638,26 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         textTarget = imeTarget
         initView(context)
         if (returnToPhrases) onSettingsMenuClick(SkbMenuMode.Phrases)
+    }
+
+    fun enterPhraseSearch() {
+        if (phraseSearchPanel.isShowing) return
+        InputModeSwitcher.isPhrasesEditing = true
+        resetToIdleState()
+        KeyboardManager.instance.switchKeyboard(InputModeSwitcher.skbImeLayout)
+        val view = phraseSearchPanel.show()
+        textTarget = PhraseSearchTarget(view) { exitPhraseSearch(returnToPhrases = false) }
+        initView(context)
+        view.requestSearchFocus()
+    }
+
+    fun exitPhraseSearch(returnToPhrases: Boolean) {
+        if (!phraseSearchPanel.isShowing) return
+        phraseSearchPanel.hide()
+        InputModeSwitcher.isPhrasesEditing = false
+        textTarget = imeTarget
+        initView(context)
+        if (restoreList) onSettingsMenuClick(SkbMenuMode.Phrases)
     }
 
     fun selectPrefix(position: Int) {
@@ -768,6 +802,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
         cancelAssociation()
         expressionToken++
         exitPhrasesEditor(returnToPhrases = false)
+        exitPhraseSearch(returnToPhrases = false)
         KeyboardManager.instance.switchKeyboard()
         mSkbCandidatesBarView.setBarMenuEditMode(false)
         resetToIdleState()
@@ -778,7 +813,7 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
     override fun getKeyboardRect(): IntArray {
         val env = EnvironmentSingleton.instance
         val location = intArrayOf(0, 0)
-        (phraseEditor.visibleView ?: mSkbRoot).getLocationInWindow(location)
+        (phraseSearchPanel.visibleView ?: phraseEditor.visibleView ?: mSkbRoot).getLocationInWindow(location)
         val rootLocation = intArrayOf(0, 0)
         mSkbRoot.getLocationInWindow(rootLocation)
         val rootBottom = rootLocation[1] + mSkbRoot.height

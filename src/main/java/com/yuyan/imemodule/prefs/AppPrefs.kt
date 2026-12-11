@@ -126,7 +126,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         val abcNumberLine = switch(R.string.engish_full_keyboard, "keyboard_abc_number_line_enable", false)
 
-        val lx17WithLeftPrefix = switch(R.string.lx17_with_left_prefix, "lx17_with_left_prefix_enable", true)
+        val lx17WithLeftPrefix = ManagedPreference.PBool(sharedPreferences, "lx17_with_left_prefix_enable", false).apply { register() }
 
         val keyboardDoubleInputKey = switch(R.string.keyboard_double_input_key, "keyboard_double_input_pinyin_enable", true)
 
@@ -146,25 +146,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // 锁定英语键盘:锁定后，切换到英语键盘，下次弹出键盘使用英语模式
         val keyboardLockEnglish = switch(R.string.keyboard_menu_lock_english, "keyboard_menu_lock_english_enable", false)
 
-        val oneHandedModSwitch = switch(R.string.keyboard_one_handed_mod, "keyboard_one_handed_mod_enable", false)
-
-        val oneHandedMod = list(
-            R.string.keyboard_one_handed_mod,
-            "keyboard_one_handed_mod",
-            KeyboardOneHandedMod.LEFT,
-            KeyboardOneHandedMod,
-            listOf(
-                KeyboardOneHandedMod.LEFT,
-                KeyboardOneHandedMod.RIGHT
-            ),
-            listOf(
-                R.string.keyboard_one_handed_mod_left,
-                R.string.keyboard_one_handed_mod_right
-            )
-        ) {
-            oneHandedModSwitch.getValue()
-        }
-
+        val oneHandedModSwitch = ManagedPreference.PBool(sharedPreferences, "keyboard_one_handed_mod_enable", false).apply { register() }
+        val oneHandedMod = ManagedPreference.PStringLike(sharedPreferences, "keyboard_one_handed_mod", KeyboardOneHandedMod.LEFT, KeyboardOneHandedMod).apply { register() }
         val halfWidthSymbolsMode = list(
             R.string.half_width_symbols_tips,
             "half_width_symbols_tips",
