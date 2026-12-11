@@ -19,11 +19,7 @@ import com.yuyan.imemodule.database.entry.Clipboard
 import androidx.recyclerview.widget.RecyclerView
 import com.yuyan.imemodule.libs.recyclerview.touch.OnItemMoveListener
 import com.yuyan.imemodule.libs.recyclerview.SwipeMenu
-import androidx.recyclerview.widget.RecyclerView
-import com.yuyan.imemodule.libs.recyclerview.touch.OnItemMoveListener
 import com.yuyan.imemodule.libs.recyclerview.SwipeMenuBridge
-import androidx.recyclerview.widget.RecyclerView
-import com.yuyan.imemodule.libs.recyclerview.touch.OnItemMoveListener
 import com.yuyan.imemodule.libs.recyclerview.SwipeMenuItem
 import com.yuyan.imemodule.libs.recyclerview.SwipeRecyclerView
 import com.yuyan.imemodule.prefs.AppPrefs

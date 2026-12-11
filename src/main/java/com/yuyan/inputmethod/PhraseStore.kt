@@ -1,13 +1,19 @@
 package com.yuyan.inputmethod
 
+import android.content.Context
+import com.yuyan.imemodule.application.Launcher
 import com.yuyan.imemodule.manager.PrivacyManager
 import com.yuyan.inputmethod.core.Rime
 
 /**
- * 常用语存储，数据由 Rime 引擎保存在用户目录，三端共用同一份文件。
+ * 常用语存储（去快捷码联动 + 支持自定义长按拖拽排序持久化）。
  */
 object PhraseStore {
 
+    private const val PREF_NAME = "yuyan_phrase_custom_order"
+    private const val KEY_ORDER = "ordered_contents"
+    private const val SEP = "\u001F"
+    private const val DUMMY_CODE = "__"
     private val t9KeyLetters = "adgjmptw".toSet()
 
     data class Entry(
@@ -16,7 +22,6 @@ object PhraseStore {
         val keep: Boolean,
         val updatedAt: Long,
     ) {
-        /** 编辑器展示用的字母编码 */
         val qwerty: String
             get() {
                 val pinyin = codes.filter { code -> code.all { it in 'a'..'z' } }
@@ -25,25 +30,82 @@ object PhraseStore {
             }
     }
 
-    fun list(): List<Entry> = Rime.getPhrases().lineSequence()
-        .filter { it.isNotBlank() }
-        .mapNotNull(::parse)
-        .toList()
+    private fun orderPrefs() = Launcher.instance.context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
-    fun query(code: String): List<Entry> {
-        val needle = code.trim().lowercase()
-        if (needle.isEmpty()) return emptyList()
-        return list().filter { needle in it.codes }
+    private fun loadSavedOrder(): MutableList<String> {
+        val raw = orderPrefs().getString(KEY_ORDER, null) ?: return mutableListOf()
+        if (raw.isEmpty()) return mutableListOf()
+        return raw.split(SEP).filter { it.isNotEmpty() }.toMutableList()
     }
+
+    private fun saveOrder(order: List<String>) {
+        orderPrefs().edit().putString(KEY_ORDER, order.joinToString(SEP)).apply()
+    }
+
+    fun list(): List<Entry> {
+        val rawList = Rime.getPhrases().lineSequence()
+            .filter { it.isNotBlank() }
+            .mapNotNull(::parse)
+            .toList()
+        val savedOrder = loadSavedOrder()
+        if (savedOrder.isEmpty()) return rawList
+        val rank = HashMap<String, Int>(savedOrder.size)
+        savedOrder.forEachIndexed { idx, content -> rank[content] = idx }
+        val unknown = rawList.filter { it.content !in rank }
+        val known = rawList.filter { it.content in rank }.sortedBy { rank[it.content] }
+        return unknown + known
+    }
+
+    /** 彻底断开常用语与拼音候选词的联动 */
+    fun query(code: String): List<Entry> = emptyList()
 
     fun add(codes: Collection<String>, content: String, keep: Boolean = false): Boolean {
         if (PrivacyManager.isIncognito()) return false
+        val trimmed = content.trim()
+        if (trimmed.isEmpty()) return false
         val csv = codes.asSequence().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(",")
-        if (csv.isEmpty() || content.isEmpty()) return false
-        return Rime.addPhrase(csv, content, keep)
+            .ifEmpty { DUMMY_CODE }
+        val ok = Rime.addPhrase(csv, trimmed, keep)
+        if (ok) {
+            val order = loadSavedOrder()
+            if (order.isNotEmpty()) {
+                order.remove(trimmed)
+                order.add(0, trimmed)
+                saveOrder(order)
+            }
+        }
+        return ok
     }
 
-    fun remove(content: String): Boolean = Rime.removePhrase(content)
+    fun saveEdited(oldContent: String?, newContent: String): Boolean {
+        if (PrivacyManager.isIncognito()) return false
+        val trimmed = newContent.trim()
+        if (trimmed.isEmpty()) return false
+        val order = loadSavedOrder().ifEmpty { list().map { it.content }.toMutableList() }
+        if (!oldContent.isNullOrEmpty() && oldContent != trimmed) {
+            Rime.removePhrase(oldContent)
+            order.remove(trimmed)
+            val idx = order.indexOf(oldContent)
+            if (idx >= 0) order[idx] = trimmed else order.add(0, trimmed)
+        } else {
+            if (trimmed !in order) order.add(0, trimmed)
+        }
+        val ok = Rime.addPhrase(DUMMY_CODE, trimmed, false)
+        if (ok) saveOrder(order)
+        return ok
+    }
+
+    fun reorder(orderedContents: List<String>) {
+        if (orderedContents.isEmpty()) return
+        saveOrder(orderedContents)
+    }
+
+    fun remove(content: String): Boolean {
+        val ok = Rime.removePhrase(content)
+        val order = loadSavedOrder()
+        if (order.remove(content)) saveOrder(order)
+        return ok
+    }
 
     private fun parse(line: String): Entry? {
         val fields = line.split('\t')

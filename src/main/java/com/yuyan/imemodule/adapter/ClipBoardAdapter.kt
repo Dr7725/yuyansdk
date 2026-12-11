@@ -103,16 +103,6 @@ class ClipBoardAdapter(context: Context, datas: MutableList<Clipboard>) :
 
     fun currentItems(): List<Clipboard> = mDatas.toList()
 
-    fun moveItem(fromPosition: Int, toPosition: Int): Boolean {
-        if (fromPosition !in mDatas.indices || toPosition !in mDatas.indices || fromPosition == toPosition) return false
-        val item = mDatas.removeAt(fromPosition)
-        mDatas.add(toPosition, item)
-        notifyItemMoved(fromPosition, toPosition)
-        return true
-    }
-
-    fun currentItems(): List<Clipboard> = mDatas.toList()
-
     override fun getItemCount(): Int {
         return mDatas.size
     }

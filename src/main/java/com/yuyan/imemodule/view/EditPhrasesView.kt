@@ -17,7 +17,7 @@ import splitties.views.dsl.core.add
 import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.wrapContent
-import splitties.views.setPadding
+import androidx.core.view.setPadding
 
 class EditPhrasesView(context: Context) : LinearLayout(context) {
 

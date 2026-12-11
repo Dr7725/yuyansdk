@@ -14,9 +14,8 @@ object ThemeManager {
         fun onThemeChange(theme: Theme)
     }
 
-    val BuiltinThemes = listOf(
-        ThemePreset.CustomPink
-    )
+    val BuiltinThemes = listOf(ThemePreset.CustomPink)
+
     val DefaultTheme = ThemePreset.CustomPink
 
     private val customThemes: MutableList<Theme.Custom> = ThemeFilesManager.listThemes()
@@ -96,3 +95,28 @@ object ThemeManager {
     private fun evaluateActiveTheme(): Theme {
         return prefs.normalModeTheme.getValue()
     }
+
+    @Keep
+    private val onThemePrefsChange = ManagedPreference.OnChangeListener<Any> { key, _ ->
+        if (prefs.dayNightModePrefNames.contains(key)) {
+            activeTheme = evaluateActiveTheme()
+        } else {
+            fireChange()
+        }
+    }
+
+    fun init(configuration: Configuration) {
+        isDarkMode = configuration.isDarkMode()
+        // fire all `OnThemeChangedListener`s on theme preferences change
+        prefs.managedPreferences.values.forEach {
+            it.registerOnChangeListener(onThemePrefsChange)
+        }
+        _activeTheme = evaluateActiveTheme()
+    }
+
+    fun onSystemDarkModeChange(isDark: Boolean) {
+        isDarkMode = isDark
+        activeTheme = evaluateActiveTheme()
+    }
+
+}
